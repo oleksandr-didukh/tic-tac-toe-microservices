@@ -1,0 +1,2 @@
+ALTER TABLE game_moves
+    ADD COLUMN IF NOT EXISTS move_index INT DEFAULT 0;

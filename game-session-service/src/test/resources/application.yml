@@ -1,0 +1,29 @@
+spring:
+  flyway:
+    enabled: false
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: create-drop
+
+management:
+  endpoints:
+    web:
+      base-path: /
+      exposure:
+        include:
+          - health
+  endpoint:
+    health:
+      group:
+        readiness:
+          include:
+            - db
+            - database
+            - gameEngine
+        liveness:
+          include:
+            - ping
+      probes:
+        enabled: true
+      show-details: never

@@ -1,0 +1,113 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend Tests (Spring Boot 4 / Java 25)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up JDK
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+
+      - name: Run backend tests
+        run: mvn -B clean test
+
+      - name: Upload backend coverage reports
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: backend-jacoco-reports
+          path: |
+            **/target/site/jacoco
+
+      - name: Upload backend test reports
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: backend-test-reports
+          path: |
+            **/target/surefire-reports
+
+  microservice-build:
+    name: Microservices Build (${{ matrix.service }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        service:
+          - game-engine-service
+          - game-session-service
+          - api-gateway
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up JDK
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+
+      - name: Build ${{ matrix.service }}
+        run: |
+          mvn -B -pl ${{ matrix.service }} -am test
+          mvn -B -pl ${{ matrix.service }} -am -DskipTests package
+
+      - name: Upload ${{ matrix.service }} build artifact
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.service }}-jar
+          path: ${{ matrix.service }}/target/*.jar
+
+  frontend:
+    name: Frontend (Vite + React)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: tic-tac-toe-ui/package-lock.json
+
+      - name: Install dependencies
+        working-directory: tic-tac-toe-ui
+        run: npm ci
+
+      - name: Lint
+        working-directory: tic-tac-toe-ui
+        run: npm run lint
+
+      - name: Build
+        working-directory: tic-tac-toe-ui
+        run: npm run build
+
+      - name: Upload frontend build output
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: frontend-dist
+          path: tic-tac-toe-ui/dist

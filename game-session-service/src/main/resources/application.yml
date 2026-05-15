@@ -1,0 +1,64 @@
+server:
+  port: 28081
+  shutdown: graceful
+
+spring:
+  application:
+    name: game-session-service
+  lifecycle:
+    timeout-per-shutdown-phase: ${GRACEFUL_SHUTDOWN_TIMEOUT:30s}
+  datasource:
+    url: jdbc:h2:mem:sessiondb
+    username: sa
+    password:
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    table: flyway_schema_history_game_session
+    baseline-on-migrate: true
+    baseline-version: "0"
+  threads:
+    virtual:
+      enabled: true
+management:
+  endpoints:
+    web:
+      base-path: /
+      exposure:
+        include:
+          - health
+          - metrics
+          - prometheus
+  endpoint:
+    health:
+      group:
+        readiness:
+          include:
+            - db
+            - database
+            - gameEngine
+        liveness:
+          include:
+            - ping
+      probes:
+        enabled: true
+      show-details: never
+
+game-engine:
+  url: ${GAME_ENGINE_URL:http://localhost:28080}
+  client:
+    connect-timeout: ${GAME_ENGINE_CONNECT_TIMEOUT:2s}
+    read-timeout: ${GAME_ENGINE_READ_TIMEOUT:2s}
+
+game-session:
+  simulation:
+    shutdown-timeout: ${SIMULATION_SHUTDOWN_TIMEOUT:25s}
+
+game:
+  rules:
+    min-board-size: 3
+    max-board-size: 6

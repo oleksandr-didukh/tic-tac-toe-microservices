@@ -1,0 +1,93 @@
+.appContainer {
+  position: relative;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 2rem;
+  text-align: center;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.flamingoLayer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.appContainer > *:not(.flamingoLayer) {
+  position: relative;
+  z-index: 2;
+}
+
+.flamingo {
+  position: absolute;
+  left: var(--left);
+  top: var(--top);
+  color: rgba(233, 116, 137, 0.8);
+  font-size: 70px;
+  opacity: 0.35;
+  transform: rotate(var(--rotation));
+  animation: flamingo-float var(--duration) ease-in-out infinite;
+  animation-delay: var(--delay);
+}
+
+.flamingo::before {
+  content: '🦩';
+}
+
+@keyframes flamingo-float {
+  0% {
+    transform: translateY(0) rotate(var(--rotation)) scale(var(--size));
+    opacity: 0.12;
+  }
+  50% {
+    transform: translateY(-22px) translateX(var(--drift)) rotate(var(--rotation)) scale(var(--size));
+    opacity: 0.28;
+  }
+  100% {
+    transform: translateY(0) translateX(calc(var(--drift) * -1)) rotate(var(--rotation)) scale(var(--size));
+    opacity: 0.12;
+  }
+}
+
+.error {
+  color: #e74c3c;
+  background-color: #fadbd8;
+  padding: 1rem;
+  border-radius: 4px;
+  margin-bottom: 2rem;
+  font-weight: bold;
+}
+
+.notice {
+  color: #1f4e79;
+  background-color: #d9edf7;
+  padding: 1rem;
+  border-radius: 4px;
+  margin-bottom: 2rem;
+  font-weight: bold;
+}
+
+.gameArea {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.gameMain {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  gap: 3rem;
+  width: 100%;
+  max-width: 900px;
+}
+
+@media (max-width: 768px) {
+  .gameMain {
+    flex-direction: column;
+    align-items: center;
+  }
+}

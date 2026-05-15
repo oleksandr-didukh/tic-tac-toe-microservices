@@ -1,0 +1,51 @@
+server:
+  port: 28080
+  shutdown: graceful
+
+spring:
+  application:
+    name: game-engine-service
+  lifecycle:
+    timeout-per-shutdown-phase: ${GRACEFUL_SHUTDOWN_TIMEOUT:30s}
+  datasource:
+    url: jdbc:h2:mem:enginedb
+    username: sa
+    password:
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    table: flyway_schema_history_game_engine
+    baseline-on-migrate: true
+    baseline-version: "0"
+management:
+  endpoints:
+    web:
+      base-path: /
+      exposure:
+        include:
+          - health
+          - metrics
+          - prometheus
+  endpoint:
+    health:
+      group:
+        readiness:
+          include:
+            - db
+            - database
+        liveness:
+          include:
+            - ping
+      probes:
+        enabled: true
+      show-details: never
+
+game:
+  rules:
+    min-board-size: 3
+    max-board-size: 6

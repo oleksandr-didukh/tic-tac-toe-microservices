@@ -1,0 +1,65 @@
+.logSection {
+  background: white;
+  border-radius: 8px;
+  padding: 1rem;
+  width: 250px;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+  text-align: left;
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.logSection h3 {
+  margin-top: 0;
+  margin-bottom: 1rem;
+  color: #2c3e50;
+  border-bottom: 2px solid #eee;
+  padding-bottom: 0.5rem;
+}
+
+.moveLog {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.moveLog li {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #f0f0f0;
+  font-size: 0.9rem;
+}
+
+.moveLog li:last-child {
+  border-bottom: none;
+}
+
+.playerBadge {
+  display: inline-block;
+  padding: 0.1rem 0.4rem;
+  border-radius: 3px;
+  font-weight: bold;
+  margin-right: 0.5rem;
+}
+
+.playerBadge.x {
+  background-color: #fadbd8;
+  color: #e74c3c;
+}
+
+.playerBadge.o {
+  background-color: #d6eaf8;
+  color: #3498db;
+}
+
+.noMoves {
+  color: #7f8c8d;
+  font-style: italic;
+}
+
+@media (max-width: 768px) {
+  .logSection {
+    width: 100%;
+    max-width: 400px;
+    margin-top: 2rem;
+  }
+}

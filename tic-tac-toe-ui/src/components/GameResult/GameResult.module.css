@@ -1,0 +1,27 @@
+.gameResult {
+  background: white;
+  padding: 1rem 2rem;
+  border-radius: 8px;
+  margin-bottom: 2rem;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+  animation: slideDown 0.4s ease-out;
+  border-top: 5px solid #3498db;
+}
+
+.gameResult.finished {
+  border-color: #2ecc71;
+}
+
+.gameResult.cancelled {
+  border-color: #e67e22;
+}
+
+.gameResult h2 {
+  margin: 0;
+  color: #2c3e50;
+}
+
+@keyframes slideDown {
+  from { transform: translateY(-20px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}

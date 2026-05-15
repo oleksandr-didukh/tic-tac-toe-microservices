@@ -1,0 +1,127 @@
+.boardSection {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.status {
+  margin-bottom: 1.5rem;
+}
+
+.status p {
+  margin: 0.5rem 0;
+  color: #7f8c8d;
+}
+
+.status strong {
+  color: #2c3e50;
+}
+
+.playerBadge {
+  display: inline-block;
+  padding: 0.1rem 0.4rem;
+  border-radius: 3px;
+  font-weight: bold;
+}
+
+.playerBadge.x {
+  background-color: #fadbd8;
+  color: #e74c3c;
+}
+
+.playerBadge.o {
+  background-color: #d6eaf8;
+  color: #3498db;
+}
+
+.board {
+  display: grid;
+  gap: 5px;
+  background-color: #34495e;
+  padding: 5px;
+  border-radius: 8px;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+.cell {
+  background-color: white;
+  width: 80px;
+  height: 80px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 3rem;
+  font-weight: bold;
+  border-radius: 4px;
+  user-select: none;
+  position: relative;
+  overflow: hidden;
+}
+
+.cell.x {
+  color: #e74c3c;
+}
+
+.cell.o {
+  color: #3498db;
+}
+
+.winningCell {
+  box-shadow: 0 0 0 3px rgba(233, 116, 137, 0.5) inset;
+}
+
+.cellValue {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.flamingoBlink {
+  position: absolute;
+  inset: 0;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.winningCell .cellValue {
+  animation: mark-disappear 1.2s ease-in-out infinite;
+}
+
+.winningCell .flamingoBlink {
+  animation: flamingo-appear 1.2s ease-in-out infinite;
+  opacity: 0;
+}
+
+@keyframes mark-disappear {
+  0%,
+  42% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes flamingo-appear {
+  0%,
+  42% {
+    opacity: 0;
+  }
+  50%,
+  92% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .cell {
+    width: 60px;
+    height: 60px;
+    font-size: 2rem;
+  }
+}

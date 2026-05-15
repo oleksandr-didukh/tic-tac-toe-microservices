@@ -1,0 +1,101 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: tic_user
+      POSTGRES_PASSWORD: tic_password
+      POSTGRES_DB: tictactoe
+    ports:
+      - "5432:5432"
+    networks:
+      - tic-tac-toe-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tic_user -d tictactoe"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  game-engine-service:
+    build:
+      context: .
+      dockerfile: game-engine-service/Dockerfile
+    stop_grace_period: 45s
+    ports:
+      - "28080:28080"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:28080/health/readiness"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/tictactoe
+      - SPRING_DATASOURCE_USERNAME=tic_user
+      - SPRING_DATASOURCE_PASSWORD=tic_password
+      - SPRING_DATASOURCE_DRIVER_CLASS_NAME=org.postgresql.Driver
+      - SPRING_JPA_DATABASE_PLATFORM=org.hibernate.dialect.PostgreSQLDialect
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - tic-tac-toe-net
+
+  game-session-service:
+    build:
+      context: .
+      dockerfile: game-session-service/Dockerfile
+    stop_grace_period: 45s
+    ports:
+      - "28081:28081"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:28081/health/readiness"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    environment:
+      - GAME_ENGINE_URL=http://game-engine-service:28080
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/tictactoe
+      - SPRING_DATASOURCE_USERNAME=tic_user
+      - SPRING_DATASOURCE_PASSWORD=tic_password
+      - SPRING_DATASOURCE_DRIVER_CLASS_NAME=org.postgresql.Driver
+      - SPRING_JPA_DATABASE_PLATFORM=org.hibernate.dialect.PostgreSQLDialect
+    depends_on:
+      game-engine-service:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    networks:
+      - tic-tac-toe-net
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: api-gateway/Dockerfile
+    stop_grace_period: 45s
+    ports:
+      - "29000:29000"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:29000/health/readiness"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    environment:
+      - ENGINE_URI=http://game-engine-service:28080
+      - SESSION_URI=http://game-session-service:28081
+    networks:
+      - tic-tac-toe-net
+
+  tic-tac-toe-ui:
+    build: ./tic-tac-toe-ui
+    ports:
+      - "5173:80"
+    networks:
+      - tic-tac-toe-net
+
+networks:
+  tic-tac-toe-net:
+    driver: bridge

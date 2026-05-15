@@ -1,0 +1,61 @@
+server:
+  port: 29000
+  shutdown: graceful
+
+spring:
+  application:
+    name: api-gateway
+  lifecycle:
+    timeout-per-shutdown-phase: ${GRACEFUL_SHUTDOWN_TIMEOUT:30s}
+
+  cloud:
+    gateway:
+      server:
+        webflux:
+          globalcors:
+            cors-configurations:
+              '[/**]':
+                allowedOrigins: "http://localhost:5173"
+                allowedMethods: "*"
+                allowedHeaders: "*"
+          routes:
+            - id: game-engine-service
+              uri: http://game-engine-service:28080
+              predicates:
+                - Path=/api/v1/engine/**
+              filters:
+                - RewritePath=/api/v1/engine/(?<segment>.*), /api/v1/$\{segment}
+
+            - id: game-session-service-exact
+              uri: http://game-session-service:28081
+              predicates:
+                - Path=/api/v1/sessions
+
+            - id: game-session-service-sub
+              uri: http://game-session-service:28081
+              predicates:
+                - Path=/api/v1/sessions/**
+
+            - id: game-session-stream
+              uri: http://game-session-service:28081
+              predicates:
+                - Path=/api/v1/stream/sessions/**
+management:
+  endpoints:
+    web:
+      base-path: /
+      exposure:
+        include:
+          - health
+          - metrics
+          - prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+
+logging:
+  level:
+    org.springframework.cloud.gateway: INFO
+    org.springframework.web: INFO
